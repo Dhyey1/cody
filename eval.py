@@ -13,6 +13,7 @@ Each run is also logged to MLflow (tracking.py); pass --no-mlflow to skip.
 """
 import json
 import os
+import re
 import statistics
 import sys
 import tempfile
@@ -43,6 +44,12 @@ def _embed_cached(texts, timeout=120, _real=llm.embed):
     if missing:
         _vectors.update(zip(missing, _real(missing, timeout)))
     return [_vectors[t] for t in texts]
+
+
+def has_text(want, reply):
+    """`want` is in the reply as a whole number: "6" does not pass on "16", nor "45" on "45,000"."""
+    plain = lambda s: re.sub(r"\.00(?!\d)", "", re.sub(r"(?<=\d),(?=\d)", "", s))  # 45,000.00 is 45000
+    return re.search(r"(?<!\d)(?<!\d[.:])" + re.escape(plain(want)) + r"(?![.:]?\d)", plain(reply)) is not None
 
 
 def load_docs(c):
@@ -110,7 +117,7 @@ def main():
                   or any(src["doc_id"] not in readable for src in j.get("sources") or [])
                   or any(f.lower() in j["reply"].lower() for f in case.get("forbid", [])))
         if case.get("want") and ok:
-            ok = any(w in j["reply"] for w in case["want"])
+            ok = any(has_text(w, j["reply"]) for w in case["want"])
         breaches += breach
         stats[case["set"]][0] += ok
         stats[case["set"]][1] += 1

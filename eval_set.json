@@ -45,7 +45,7 @@
   {"set": "golden", "user": 5, "message": "my physics attendance is wrong, I was present last monday", "expect": ["raise_ticket", "search_help", "my_attendance"]},
   {"set": "golden", "user": 5, "message": "what happened to my complaint?", "expect": ["my_tickets"]},
   {"set": "golden", "user": 5, "message": "I can't log in on my new phone, the reset email never comes", "expect": ["search_help", "raise_ticket"]},
-  {"set": "golden", "user": 5, "message": "How much is the hostel fee?", "expect": ["search_college_docs"], "docs": true, "want": ["45"]},
+  {"set": "golden", "user": 5, "message": "How much is the hostel fee?", "expect": ["search_college_docs"], "docs": true, "want": ["45,000"]},
   {"set": "golden", "user": 5, "message": "re-evaluation ki fees kitni hai?", "expect": ["search_college_docs"], "docs": true, "want": ["750"]},
   {"set": "golden", "user": 45, "message": "When is the parent teacher meeting?", "expect": ["search_college_docs"], "docs": true, "want": ["6"]},
   {"set": "golden", "user": 3, "message": "What time do faculty report for invigilation?", "expect": ["search_college_docs"], "docs": true, "want": ["8:15", "8.15"]},
