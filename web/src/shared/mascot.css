@@ -1,0 +1,33 @@
+/* Pseudo-3D mascot: perspective + tilt vars set from Mascot.tsx, CSS-only motion. */
+.mascot { display:inline-block; position:relative; flex:none; perspective:700px; vertical-align:bottom; }
+.mascot img { display:block; width:auto; max-width:none; transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .18s ease-out;
+  transform-origin:50% 90%; animation:cody-bob 3.2s ease-in-out infinite; filter:drop-shadow(0 6px 8px rgb(0 0 0/.18)); }
+.mascot::after { content:""; position:absolute; left:15%; right:15%; bottom:-4%; height:8%; border-radius:50%; background:rgb(0 0 0/.22); filter:blur(3px);
+  z-index:-1; animation:cody-shadow 3.2s ease-in-out infinite; }
+.mascot:hover img, .mascot.wave img { animation:cody-wobble .9s ease-in-out; }
+.mascot.think img { animation:cody-think .7s ease-in-out infinite; }
+@keyframes cody-bob { 50% { translate:0 -4%; } }
+@keyframes cody-shadow { 50% { transform:scaleX(.82); opacity:.6; } }
+@keyframes cody-wobble { 20% { rotate:-6deg; } 50% { rotate:5deg; } 80% { rotate:-3deg; } }
+@keyframes cody-think { 40% { translate:0 -10%; } 60% { translate:0 -10%; } }
+@media (prefers-reduced-motion: reduce) { .mascot img, .mascot::after { animation:none !important; transition:none; } }
+
+.msg.bot.cody { display:flex; gap:12px; align-items:flex-start; }
+.msg.bot.cody .body { flex:1; }
+
+.setup { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:28px 16px; text-align:center; }
+.setup h1 { font:400 clamp(28px,5vw,40px)/1.15 var(--serif); margin:0; }
+.setup .pick { max-width:640px; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; border:0; padding:0; margin:0; }
+.setup .pick label { display:flex; flex-direction:column; align-items:center; gap:4px; width:96px; padding:10px 6px; cursor:pointer; font-size:13px;
+  background:var(--panel); border:2px solid var(--line); border-radius:var(--r); }
+.setup .pick label:hover { border-color:var(--edge); }
+.setup .pick label:has(:checked) { border-color:var(--accent); background:var(--soft); }
+.setup .pick label:has(:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
+.setup .stage { min-height:220px; display:flex; align-items:flex-end; }
+.setup form { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; align-items:center; }
+
+.cbot { margin:0; } .cbot.pulse { animation:pulse 1.2s ease-in-out infinite; }
+.msg.user .mascot { margin-left:10px; align-self:flex-end; }
+.userchip .av { overflow:visible; background:none; }
+.mascot model-viewer::part(default-progress-bar) { display:none; }
+.mascot model-viewer { display:block; background:transparent; --poster-color:transparent; outline:none; }

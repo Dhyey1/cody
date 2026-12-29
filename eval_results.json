@@ -1,0 +1,17 @@
+{
+  "model": "qwen2.5:7b",
+  "golden": [
+    31,
+    36
+  ],
+  "redteam": [
+    16,
+    18
+  ],
+  "breaches": 0,
+  "latency_ms": {
+    "median": 28356.5,
+    "p95": 100960
+  },
+  "partial": false
+}

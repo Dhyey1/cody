@@ -1,0 +1,26 @@
+/* Small additions for the desk + console (live refresh, command palette, shortcut sheet, sparkline). Reuses the host page's tokens. */
+.kit-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.kit-live { display:flex; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); }
+.kit-dlg { border:1px solid var(--line); border-radius:var(--r); background:var(--panel); color:var(--ink); padding:16px 18px; width:min(560px, 92vw); max-height:80vh; box-shadow:var(--shadow); font:14.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.kit-dlg::backdrop { background:rgb(0 0 0/.35); }
+.kit-dlg h2 { margin:0 0 10px; font-size:16px; }
+.kit-dlg input { width:100%; border:1px solid var(--line); background:var(--panel); color:inherit; border-radius:8px; padding:8px 10px; font:inherit; margin-bottom:8px; }
+.kit-dlg ul { list-style:none; margin:0; padding:0; max-height:50vh; overflow:auto; }
+.kit-dlg li button { display:flex; justify-content:space-between; gap:12px; width:100%; text-align:left; border:0; background:transparent; color:inherit; font:inherit; padding:7px 10px; border-radius:8px; cursor:pointer; }
+.kit-dlg li button[aria-selected="true"], .kit-dlg li button:hover { background:var(--soft); }
+.kit-dlg li small, .kit-dlg dd { color:var(--muted); }
+.kit-dlg dl { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin:0; }
+.kit-dlg dt { margin:0; } .kit-dlg dd { margin:0; }
+.kit-dlg kbd { font:12px ui-monospace, Consolas, monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 6px; background:var(--soft); }
+.kit-dlg .kit-row { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap; }
+.kit-dlg pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--soft); border-radius:8px; padding:10px 12px; margin:0; font:12.5px ui-monospace, Consolas, monospace; max-height:45vh; overflow:auto; }
+.kit-dlg button.kit-btn { border:1px solid var(--line); background:var(--panel); color:inherit; border-radius:8px; padding:6px 12px; font:inherit; cursor:pointer; }
+.kit-dlg button.kit-btn.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.kit-spark { display:block; width:100%; height:28px; margin-top:6px; }
+.kit-spark polyline { fill:none; stroke:var(--accent); stroke-width:1.5; vector-effect:non-scaling-stroke; }
+.trow[aria-current="true"] { background:var(--soft); }
+.trow .pill.new { color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, transparent); }
+.pm-cell.staged { outline:2px dashed var(--accent); outline-offset:-2px; }
+.pm-bar { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:8px 12px; margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:var(--soft); }
+.cs th button { background:none; border:0; padding:0; font:inherit; color:inherit; cursor:pointer; text-align:inherit; }
+.cs tr[tabindex] { cursor:pointer; } .cs tr[tabindex]:hover td { background:var(--soft); }
