@@ -16,7 +16,7 @@ export interface StoredMessage { id: number; role: 'user' | 'assistant'; content
 export type TicketStatus = 'open' | 'waiting_on_user' | 'resolved'
 export interface Ticket {
   id: number; summary: string; status: TicketStatus; category_label: string; subject?: string | null
-  requester: string; requester_role: string; college?: string; desk?: boolean; mine?: boolean
+  requester: string; requester_role: string; college?: string; college_id: number; desk?: boolean; mine?: boolean
   assigned_to_me?: boolean; unread?: boolean; overdue?: boolean; updated_ts: number; created_ts: number
   assignee_id?: number | null
 }

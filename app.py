@@ -159,6 +159,7 @@ class Article(BaseModel):
     question: Text(200, 5)
     answer: Text(1500, 5)
     keywords: Text(200, strip=False) = ""
+    college_id: int | None  # required: the college it came from; null = every college, said on purpose
 
 
 class CollegeSwitch(BaseModel):
@@ -327,8 +328,10 @@ def publish_article(body: Article, user: Annotated[dict, Depends(auth.staff_user
     """Turn a solved ticket or an unanswered question into a help article, so the assistant answers it next time."""
     with db.session() as c:
         words = body.keywords or " ".join(sorted({w for w in body.question.lower().split() if len(w) > 3}))
-        aid = c.execute("INSERT INTO faq(role,question,answer,keywords,published) VALUES (?,?,?,?,TRUE)",
-                        (body.role, body.question, body.answer, words)).lastrowid
+        if body.college_id is not None and not c.execute("SELECT 1 FROM colleges WHERE id=?", (body.college_id,)).fetchone():
+            raise HTTPException(404, "no such college")
+        aid = c.execute("INSERT INTO faq(role,question,answer,keywords,published,college_id) VALUES (?,?,?,?,TRUE,?)",
+                        (body.role, body.question, body.answer, words, body.college_id)).lastrowid
         tools.audit(c, user, "publish_article", f"faq {aid}", 1)
     return {"id": aid}
 

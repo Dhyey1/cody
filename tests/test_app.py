@@ -648,9 +648,9 @@ def test_ops_desk_reads_chat_audited_and_publishes_articles(monkeypatch):
     assert d["transcript"][0]["content"] == "the app keeps logging me out"
     assert one("SELECT COUNT(*) FROM audit WHERE action='ops_read_chat'") == 1
     assert client.post("/ops/articles", json={"question": "Why does the app keep logging me out?",
-                                               "answer": "Update the app; old versions drop the session after 8 hours."},
+                                               "answer": "Update the app; old versions drop the session after 8 hours.", "college_id": 1},
                        headers=tok(OPS)).status_code == 200
-    assert client.post("/ops/articles", json={"question": "abcdef", "answer": "abcdef"}, headers=tok(STU)).status_code == 403
+    assert client.post("/ops/articles", json={"question": "abcdef", "answer": "abcdef", "college_id": 1}, headers=tok(STU)).status_code == 403
     script(monkeypatch, [("search_help", {"query": "app logging me out"})])
     assert "Update the app" in say(STU, "why am I logged out all the time").json()["reply"]
     m = client.get("/ops/overview", headers=tok(OPS)).json()["support"]
@@ -659,15 +659,28 @@ def test_ops_desk_reads_chat_audited_and_publishes_articles(monkeypatch):
 
 def test_saved_article_answers_the_same_question_without_the_model(monkeypatch):
     client.post("/ops/articles", json={"question": "Can I use the app on two phones?",
-                                       "answer": "Yes. Sign in on each phone."}, headers=tok(OPS))
+                                       "answer": "Yes. Sign in on each phone.", "college_id": 1}, headers=tok(OPS))
     script(monkeypatch, "made up by the model")
     assert say(STU, "can i use app on two phones").json()["reply"] == "Yes. Sign in on each phone."
     assert say(STU, "can I not use the app on two phones?").json()["reply"] != "Yes. Sign in on each phone."
 
 
+def test_an_article_from_one_college_is_never_shown_to_another(monkeypatch):
+    article = {"question": "Can I use the app on two phones?", "answer": "Riverside only answer."}
+    assert client.post("/ops/articles", json=article, headers=tok(OPS)).status_code == 422  # no college named
+    assert client.post("/ops/articles", json=article | {"college_id": 1}, headers=tok(OPS)).status_code == 200
+    with db.session() as c:
+        mine, theirs = ({"id": u, "role": "student", "college_id": cid, "lang": "en"} for u, cid in ((STU, 1), (STU2, 2)))
+        assert tools.saved_article(c, mine, article["question"]) == article["answer"]
+        assert tools.saved_article(c, theirs, article["question"]) is None
+        assert article["answer"] not in tools.search_help(c, theirs, "two phones app")[1]
+    with db.as_tenant(2), db.session() as c:  # the database refuses it too, when the code forgets
+        assert c.execute("SELECT COUNT(*) FROM faq WHERE answer=?", (article["answer"],)).fetchone()[0] == 0
+
+
 def test_reworded_question_shows_the_support_answer_with_its_question(monkeypatch):
     client.post("/ops/articles", json={"question": "Can I use the app on two phones?",
-                                       "answer": "Yes. Sign in on each phone."}, headers=tok(OPS))
+                                       "answer": "Yes. Sign in on each phone.", "college_id": 1}, headers=tok(OPS))
     monkeypatch.setattr(llm, "embed", lambda texts, timeout=120: [[1.0, 0.0] if "phone" in t else [0.0, 1.0] for t in texts])
     j = say(STU, "is it ok on a second phone").json()
     assert "Can I use the app on two phones?" in j["reply"] and "Sign in on each phone." in j["reply"] and j["handoff"] is True

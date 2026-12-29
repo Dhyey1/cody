@@ -133,7 +133,7 @@ function DeskBody() {
           <h2>Questions the assistant couldn't answer</h2>
           <p className="secs">Write the answer once and the assistant uses it from then on.</p>
           {o.unanswered.length ? o.unanswered.map((u, i) => (
-            <div key={i} style={{ marginTop: 12 }}><div>[{u.role}] {u.question}</div><ArticleForm question={u.question} answer="" /></div>
+            <div key={i} style={{ marginTop: 12 }}><div>[{u.role}] {u.question}</div><ArticleForm question={u.question} answer="" collegeId={u.college_id} /></div>
           )) : <p>None yet.</p>}
         </div>
       )}

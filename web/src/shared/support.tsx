@@ -32,7 +32,7 @@ export function TicketRow({ t, role, onOpen, current, fresh }: { t: Ticket; role
   )
 }
 
-export function ArticleForm({ question, answer }: { question: string; answer: string }) {
+export function ArticleForm({ question, answer, collegeId }: { question: string; answer: string; collegeId: number }) {
   const toast = useToast()
   const api = useApi()
   const [q, setQ] = useState(question)
@@ -41,7 +41,7 @@ export function ArticleForm({ question, answer }: { question: string; answer: st
   const [saved, setSaved] = useState(false)
   const save = async () => {
     try {
-      await api('/ops/articles', { body: { question: q, answer: a, role } })
+      await api('/ops/articles', { body: { question: q, answer: a, role, college_id: collegeId } })
       toast('Saved. The assistant will use it from now on.')
       setSaved(true)
     } catch (e) { toast((e as Error).message) }
@@ -132,7 +132,7 @@ export function TicketThread({ d, role, onChange }: { d: TicketDetail; role: Rol
           </button>
         ))}
       </div>
-      {role === 'ops' && <ArticleForm key={t.id + ':' + lastStaff} question={t.summary} answer={lastStaff} />}
+      {role === 'ops' && <ArticleForm key={t.id + ':' + lastStaff} question={t.summary} answer={lastStaff} collegeId={t.college_id} />}
     </>
   )
 }

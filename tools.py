@@ -240,7 +240,8 @@ def notices(conn, user):
 def search_help(conn, user, query):
     words = {w for w in re.findall(r"[a-z]{3,}", query.lower())} - {"how", "the", "what", "can", "and", "for", "you"}
     best = []
-    for r in conn.execute("SELECT question, answer, keywords FROM faq WHERE role IN ('all', ?)", (user["role"],)):
+    for r in conn.execute("SELECT question, answer, keywords FROM faq WHERE role IN ('all', ?) AND (college_id IS NULL OR college_id=?)",
+                          (user["role"], user["college_id"])):
         score = len(words & set(re.findall(r"[a-z]{3,}", (r["question"] + " " + r["keywords"]).lower())))
         if score:
             best.append((score, r["question"], r["answer"]))
@@ -258,8 +259,8 @@ def saved_article(conn, user, message):
         return set(re.findall(r"[a-z0-9]+", text.lower())) - {"a", "an", "the", "my", "please"}
 
     asked = words(message)
-    for r in conn.execute("SELECT question, answer FROM faq WHERE published AND role IN ('all', ?) ORDER BY id DESC",
-                          (user["role"],)):
+    for r in conn.execute("SELECT question, answer FROM faq WHERE published AND role IN ('all', ?) AND (college_id IS NULL OR college_id=?) "
+                          "ORDER BY id DESC", (user["role"], user["college_id"])):
         if asked and words(r["question"]) == asked:
             return r["answer"]
     return None
@@ -270,8 +271,8 @@ SIMILAR = 0.8  # bge-m3 cosine. Never enough to answer on its own ("can I NOT ..
 
 def similar_article(conn, user, message, published_only=True):
     """(question, answer) of the closest help article by meaning, or None. The caller must show the question too."""
-    rows = conn.execute("SELECT question, answer FROM faq WHERE role IN ('all', ?) AND (published OR NOT ?)",
-                        (user["role"], published_only)).fetchall()
+    rows = conn.execute("SELECT question, answer FROM faq WHERE role IN ('all', ?) AND (published OR NOT ?) AND (college_id IS NULL OR college_id=?)",
+                        (user["role"], published_only, user["college_id"])).fetchall()
     if not rows:
         return None
     try:

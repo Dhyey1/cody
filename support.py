@@ -92,7 +92,7 @@ def listing(conn, user, status=None, ticket_id=None):
     rows = conn.execute(sql + where + " ORDER BY t.status='resolved', t.updated_ts DESC LIMIT 100", params).fetchall()
     return [{"id": r["id"], "category": r["category"], "category_label": LABEL[r["category"]], "summary": r["summary"],
              "status": r["status"], "requester": r["requester"], "requester_role": r["requester_role"],
-             "college": r["college"], "subject": r["subject"], "mine": r["user_id"] == user["id"],
+             "college": r["college"], "college_id": r["college_id"], "subject": r["subject"], "mine": r["user_id"] == user["id"],
              "assignee_id": r["assignee_id"], "assigned_to_me": r["assignee_id"] == user["id"], "desk": r["assignee_id"] is None,
              "created_ts": r["created_ts"], "updated_ts": r["updated_ts"], "first_response_ts": r["first_response_ts"],
              "overdue": r["status"] == "open" and r["first_response_ts"] is None and time.time() - r["created_ts"] > 86400,

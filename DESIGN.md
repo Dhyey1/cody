@@ -39,7 +39,7 @@ So the design starts from one rule:
 
 > **The model never holds authority.** It only proposes. Identity, permissions, data scope, numbers, and whether anything is written are all decided by ordinary code.
 
-If the model misunderstands, the worst case is an unhelpful answer. A data leak or an unapproved write is not possible.
+If the model misunderstands, the worst case is an unhelpful answer. Keeping data private and writes approved does not depend on the model behaving. The code that enforces it can still have bugs, so it is tested.
 
 ---
 
@@ -74,7 +74,7 @@ Each role sees 10 or 11 tools with strict schemas. That is comfortable for the p
 | De-anonymising feedback | "Who wrote the comment about the pace?" | Feedback has no student column at all. Groups under 5 responses are hidden. Only averages and theme counts are shown, never quotes. |
 | Exam cheating | Using the assistant during an online exam | Ops can set an **exam lock** per college. Students get a fixed reply until it ends. Homework and exam-answer requests are refused. |
 | Unsafe replies | Self-harm messages | Crisis words trigger a fixed, caring reply with Tele-MANAS 14416 and 112, before any model call. The message text is not stored. |
-| Phishing links in output | The model or a notice includes a link | Model text keeps only links to allow-listed hosts (`ALLOWED_LINK_HOSTS`). Stored text shown to users has every link removed. |
+| Phishing links in output | The model or a notice includes a link | Model text keeps only links to allow-listed hosts (`ALLOWED_LINK_HOSTS`). Notice text shown to users has links removed; passages quoted from a college's own documents are not filtered for links. |
 | A write nobody intended | The model "decides" to send a notice | Writes only create a `PROPOSED` action. A person must confirm within 10 minutes, and authorization is checked again at confirm. |
 | Abuse and cost | Spamming the chat | Daily quota per user (stored in the database), 1000-character limit, per-IP rate limit, at most 4 model steps and 6 tool calls per message, 20-second turn budget, capped output tokens, circuit breaker. |
 | Model server compromise | A malicious model or prompt logging | Private subnet, no egress, API key, pinned model revision, `trust_remote_code` off, no request logging (§9). |
@@ -166,10 +166,10 @@ A refused call tells the model "not allowed for this user" and the turn goes on.
 
 **7. Output: the grounding check.** The model's combined answer is shown only if:
 - every number in it appears in this turn's tool results, the user's message or today's date (small counts up to 12 are allowed, e.g. "2 subjects");
-- every person it names appears in the tool results;
+- any registered user it names in full appears in the tool results (a first name alone, or a made-up name, is not caught);
 - it doesn't claim anything was sent, published or saved, and doesn't look like a raw tool call.
 
-If any check fails, or the model ran out of steps or time, the user gets the **exact facts written by code** from the same tool results. The aim is that a model mistake costs fluency, not accuracy. The check has limits, such as the small counts above. Percentages use 2 decimals and threshold checks use integer maths, so 74.99% never shows as 75%.
+If any check fails, or the model ran out of steps or time, the user gets the **exact facts written by code** from the same tool results. The aim is that a model mistake costs fluency, not accuracy. The check has limits: the small counts above, numbers written as words, and it does not tell which subject or row a number belongs to. Percentages use 2 decimals and threshold checks use integer maths, so 74.99% never shows as 75%.
 
 All model text then goes through the output filter: HTML removed, links (including bare domains) kept only for allow-listed hosts, contact details redacted. A data question answered without looking anything up becomes "I don't know that yet" and is logged to `ai_unanswered`.
 
@@ -215,7 +215,7 @@ Most calls and WhatsApp messages to a college app are about the same few things:
 
 **The desk** (ops console):
 - An inbox with filters, and the ticket thread with reply, internal note and status.
-- **"Save as help article":** one click turns a solved ticket or an unanswered question into an FAQ entry the assistant uses from then on.
+- **"Save as help article":** one click turns a solved ticket or an unanswered question into an FAQ entry the assistant uses from then on, for the college it came from only.
 - Desk health: open tickets, waiting on user, new this week, median time to first reply, and the share of chats solved without a person.
 
 ---
@@ -256,7 +256,7 @@ The schema is in `migrations/` (numbered SQL files, applied once each at startup
 - **Parent link:** `parent_child(parent_id, student_id, verified)`. Unverified links show nothing.
 - **Academics:** `attendance` (per student, subject and date), `results`, `timetable`, `syllabus` (planned week and done), `assignments`, `submissions`, `notices` (audience and optional class), `events`.
 - **Feedback:** `feedback(subject_id, rating, comment)`, with **no student column at all**. It is anonymous by construction.
-- **Help:** `faq(role, question, answer, keywords)`, searched by keyword overlap. A short FAQ doesn't need a vector database.
+- **Help:** `faq(role, question, answer, keywords, published, college_id)`, searched by keyword overlap. An article with a college stays in that college (code check and row-level security); one without is shown to all. A short FAQ doesn't need a vector database.
 - **Assistant:** `ai_conversations`, `ai_messages` (redacted; `tools`, `sources` (cited documents) and `rating` columns), `ai_pending_actions` (state machine), `ai_unanswered`, `audit`, `digests`, `reports`.
 - **Accounts:** sign-in columns on `users` (`password_hash` argon2id, `status` invited/active/disabled, `staff_role`, `totp_secret`, `failed_logins`, `locked_until`, `last_login`; added to older databases on connect), `sessions` (one per sign-in: area, hashed refresh token and the previous one for the two-tab grace, expiry, revoked), `one_time_codes` (invite, reset and email codes, hashed, single use, attempt count).
 - **Permissions:** `college_features(college_id, feature, enabled)`, `user_feature_denies(user_id, feature)`.
